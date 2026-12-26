@@ -1,30 +1,56 @@
-# Vehicle Detection and Counting Project Using YOLO V11
-![YOLO V11 Model](https://github.com/UmerMustafa00/vehicle_tracking_counting_yolov11/blob/main/Yolo%20V11%20website%20.png?raw=true)
-## Overview
-This project implements a real-time vehicle detection and counting system using the latest YOLO V11 model. The system accurately detects and counts vehicles across multiple lanes (Lane A, Lane B, Lane C) and provides valuable insights for traffic monitoring and management.
+# Lane-by-lane vehicle counting with YOLO11
 
-## Problem Statement
-In modern urban environments, monitoring vehicle flow and counting is crucial for effective traffic management. Existing systems often struggle with accuracy and real-time processing, leading to delays in traffic responses and inefficiencies. This project addresses these challenges by utilizing the advanced capabilities of the YOLO V11 model.
+Detect, track and count vehicles in road video, with a separate count for each lane. Built with [Ultralytics YOLO11](https://docs.ultralytics.com/models/yolo11/), the SORT tracker and OpenCV.
 
-## Solution
-The YOLO V11 model offers high accuracy and efficiency in object detection. By leveraging its capabilities, we can achieve real-time vehicle detection and counting, improving traffic monitoring systems significantly.
-![YOLO V11](https://github.com/UmerMustafa00/vehicle_tracking_counting_yolov11/blob/main/Yolo%20v11%20.png?raw=true)
+![Road video with detected vehicles outlined and a running count for lanes A, B and C](Yolo%20v11%20.png)
 
+## How it works
 
-## New Launch Features
-- **Enhanced Accuracy**: YOLO V11 provides improved detection rates for various vehicle types.
-- **Real-Time Processing**: Capable of processing video feeds in real-time.
-- **Lane-Specific Detection**: Distinguishes between vehicles in different lanes.
-- **User-Friendly Interface**: Easy integration and visualization of results.
+1. YOLO11 (`yolo11n.pt`, included) detects objects in each frame.
+2. Cars, trucks and buses are passed to the SORT tracker, which gives each vehicle an ID.
+3. When a tracked vehicle reaches the counting line of lane A, B or C, its ID is added to that lane once.
+4. The boxes, lane zones and counts are drawn on the video.
 
-## Requirements
-- Python 3.12
-- OpenCV
-- Ultralytics
-- YOLO V11 weights and configuration files
-- Other dependencies specified in `requirements.txt`
+## Install
 
-## Installation
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/umermustafa00/vehicle-detection-yolo-v11.git
+```bash
+git clone https://github.com/UmerMustafa00/vehicle_tracking_counting_yolov11.git
+cd vehicle_tracking_counting_yolov11
+pip install -r requirements.txt
+```
+
+Create `classes.txt`, the list of class names that the script reads:
+
+```bash
+python -c "from ultralytics import YOLO; open('classes.txt', 'w').write('\n'.join(YOLO('yolo11n.pt').names.values()))"
+```
+
+## Run it on your video
+
+1. In `counting_vehicle_lane.py`, set `video_path` to your video and change the model path to `yolo11n.pt`.
+2. Set the lane zones for your camera. Set `video_path` in `Create Zones.py`, run it, click the corners of a lane, and press Esc to print the points.
+3. Copy the points into `road_zoneA`, `road_zoneB` and `road_zoneC`. The first two points of each zone form its counting line.
+4. Start counting:
+
+```bash
+python counting_vehicle_lane.py
+```
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `counting_vehicle_lane.py` | Detection, tracking and lane counting |
+| `Create Zones.py` | Click on a frame to get lane coordinates |
+| `sort.py` | SORT tracker by Alex Bewley |
+| `yolo11n.pt` | YOLO11 nano weights |
+
+## Limits
+
+- The included lane zones fit one camera view, so other videos need new zones.
+- Frames are resized to 1920 × 1080 before processing.
+- The script opens a video window, so it needs a computer with a display.
+
+## Credits
+
+`sort.py` is [SORT](https://github.com/abewley/sort) by Alex Bewley, under the GNU General Public License v3. YOLO11 is by [Ultralytics](https://github.com/ultralytics/ultralytics).

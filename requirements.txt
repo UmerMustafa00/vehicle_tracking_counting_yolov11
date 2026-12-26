@@ -1,4 +1,8 @@
 ultralytics
 cvzone
-opencv-python 
+opencv-python
 numpy
+matplotlib
+scikit-image
+filterpy
+scipy
